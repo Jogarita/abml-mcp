@@ -20,6 +20,10 @@ dependencies = [
   "matplotlib",
 ]
 
+[project.urls]
+Homepage = "https://github.com/Jogarita/abml-mcp"
+Issues = "https://github.com/Jogarita/abml-mcp/issues"
+
 [project.scripts]
 abml-mcp = "abml_mcp.server:main"
 

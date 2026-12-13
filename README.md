@@ -78,7 +78,7 @@ mkdir abml && cd abml
 git clone https://github.com/TFHRC-ABML/AutoHWTT.git
 git clone https://github.com/TFHRC-ABML/AutoFTIR.git
 git clone https://github.com/TFHRC-ABML/AutoDMCF.git
-git clone <this repository> abml-mcp
+git clone https://github.com/Jogarita/abml-mcp.git
 cd abml-mcp && pip install -e .
 ```
 
