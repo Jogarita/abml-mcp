@@ -1,0 +1,127 @@
+# abml-mcp
+
+Let any AI agent run FHWA's open-source asphalt lab analysis tools, without their GUIs.
+
+A [Model Context Protocol](https://modelcontextprotocol.io) (MCP) server on top of three tools from the Asphalt
+Binder and Mixture Laboratory (ABML) at FHWA's Turner-Fairbank Highway Research Center:
+
+* [AutoHWTT](https://github.com/TFHRC-ABML/AutoHWTT): Hamburg Wheel Tracking Test analysis
+* [AutoFTIR](https://github.com/TFHRC-ABML/AutoFTIR): binder FTIR oxidation indices, SBS detection, rheology prediction
+* [AutoDMCF](https://github.com/TFHRC-ABML/AutoDMCF): AMPT dynamic modulus master curves
+
+Any MCP client (Claude, Codex, Copilot, Cursor, a local model) can then handle requests like:
+
+> "Analyze the Hamburg files for project 24-118 and tell me which wheels look off."
+>
+> "How do the carbonyl indices of these PAV binders compare across replicates?"
+>
+> "Build the |E*| master curve for these three specimens and give me values at 4.4, 21.1 and 37.8 °C."
+
+**No FHWA analysis code is reimplemented or modified.** The server imports each tool's own functions, applies the
+same pre-processing its GUI applies, and returns the results with review flags, so the agent hands doubtful cases
+to a person.
+
+## Tools
+
+| Tool | What it does |
+|---|---|
+| `analyze_hamburg_file` / `analyze_hamburg_folder` | 2PP, Yin et al. (2014), Francken, 6th-degree results: rut depth at 10k/20k, SN, SIP, LCSN/LCST, chart |
+| `query_hamburg_database` | Results from an AutoHWTT `.db` by B-number / aging, with replicate COV (whole-database queries return the per-mixture statistics; records are listed when filtered) |
+| `reanalyze_hamburg_record` | Re-run a stored test and compare with its saved results |
+| `analyze_ftir_file` / `analyze_ftir_folder` | AutoFTIR automatic pipeline: integration and deconvolution ICO/ISO, SBS probability, rheology prediction, review flags, chart |
+| `query_ftir_database` | Results from an AutoFTIR `.db` with replicate statistics |
+| `analyze_dynamic_modulus` | T 342 quality warnings, shift factors, 2S2P1D and sigmoid master curves with fit quality, |E*| table, chart |
+| `explain_outputs` | Plain-language reference for each test's outputs |
+
+## Settings, and when the AI asks
+
+Every tool runs with FHWA's own defaults first, so results match the FHWA programs. The user changes anything in
+plain words ("use passes up to 15,000", "normalize with method D", "drop specimen 2"), and the AI calls the tool
+again with that option. Results made with non-default settings say so.
+
+| Tool | Options |
+|---|---|
+| Hamburg | valid pass window, first-point offset, 2PP guidance |
+| FTIR | carbonyl, sulfoxide and aliphatic integration ranges (as on AutoFTIR's review page), normalization A to D, ALS baseline settings |
+| Dynamic modulus | specimens to include, reference temperature, test temperatures to leave out |
+
+The tools ask only when something needs a decision:
+
+* **FTIR:** when the automatic carbonyl range is wider than usual, the user confirms or corrects it. Apps that
+  support MCP forms show a small form (defaults: 1668 to 1725 1/cm, the median range saved after review in FHWA's
+  example data); in other apps the AI asks in chat. Example from FHWA's data (record 355): automatic range 1641 to
+  1815 gives ICO 0.232; the range FHWA's reviewer saved, 1658 to 1725, gives 0.153.
+* **Dynamic modulus:** when specimens have AASHTO T 342 warnings, the AI asks whether to keep them or rebuild
+  without them.
+
+With FHWA's saved ranges entered, the FTIR tool reproduces their reviewed indices on all 27 records processed with
+the current AutoFTIR code (differences under 0.001%).
+
+## Validation
+
+| Check | Result |
+|---|---|
+| AutoHWTT, all 83 non-outlier tests in FHWA's example database | Rut depth at 20k, SN, LCSN identical; SIP within 0.01% |
+| AutoFTIR, 356 spectra in FHWA's example database | Stored indices 100% reproduced from stored ranges and Gaussians |
+| AutoDMCF, synthetic AMPT files from known parameters | 2S2P1D |E*| within about 1%; planted T 342 violation detected |
+| AI agent using the tools, 26 graded cases ([evals](evals/README.md)) | 26 of 26 passed: right tool and settings, numbers match FHWA's results, asks when results are flagged, no invented limits or values ([results](evals/RESULTS.md)) |
+
+Details, and issues found along the way, are in [FINDINGS.md](FINDINGS.md). Reproduce with `validate_hwtt.py`,
+`validate_ftir.py`, `test_dmcf_synthetic.py` and `evals/run_evals.py`.
+
+## Install
+
+Python 3.10 or newer.
+
+```bash
+mkdir abml && cd abml
+git clone https://github.com/TFHRC-ABML/AutoHWTT.git
+git clone https://github.com/TFHRC-ABML/AutoFTIR.git
+git clone https://github.com/TFHRC-ABML/AutoDMCF.git
+git clone <this repository> abml-mcp
+cd abml-mcp && pip install -e .
+```
+
+The server finds the clones in its parent folder, or set `ABML_REPOS` (folder holding all clones) or
+`AUTOHWTT_PATH` / `AUTOFTIR_PATH` / `AUTODMCF_PATH`. A missing clone disables only its own tools. PyQt5 is not
+needed; the analysis modules import it only for GUI elements, and a placeholder is provided when Qt is absent.
+
+## Connect an AI client
+
+Claude Desktop (`claude_desktop_config.json`), and clients using the same format:
+
+```json
+{
+  "mcpServers": {
+    "abml-tools": {
+      "command": "python",
+      "args": ["-m", "abml_mcp.server"],
+      "env": { "ABML_REPOS": "C:/path/to/abml", "ABML_PLOT_DIR": "C:/path/to/charts" }
+    }
+  }
+}
+```
+
+Claude Code:
+
+```bash
+claude mcp add abml-tools -e ABML_REPOS=/path/to/abml -- python -m abml_mcp.server
+```
+
+## Notes
+
+* Acceptance limits come from the agency specification, not from these tools. The server tells the AI not to state
+  limits from memory or declare pass/fail without a limit from the user. A responsible engineer reviews results
+  before use.
+* Raw files never leave the computer: the server runs locally and reads local files. The results it returns go into
+  the AI conversation, so with a cloud model (such as Claude) those numbers are sent to the model provider. For
+  fully local use, connect a local model.
+* AutoFTIR rheology predictions are preliminary, per AutoFTIR's own note on scope.
+* AutoDMCF's public cyclic fatigue code does not yet produce C vs S or Nf, so fatigue is not exposed.
+
+## Credit and license
+
+AutoHWTT, AutoFTIR and AutoDMCF: S. Farhad Abdollahi, Behnam Jahangiri, Aaron Leavitt, David Mensching and
+colleagues, FHWA TFHRC-ABML. This is an independent project, not affiliated with or endorsed by FHWA.
+
+GPL-3.0, the same license as the FHWA tools.

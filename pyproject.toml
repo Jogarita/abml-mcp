@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "abml-mcp"
+version = "0.1.0"
+description = "MCP server that lets AI agents run FHWA TFHRC-ABML AutoHWTT, AutoFTIR and AutoDMCF"
+readme = "README.md"
+license = { text = "GPL-3.0-only" }
+authors = [{ name = "Josue Garita" }]
+requires-python = ">=3.10"
+dependencies = [
+  "mcp",
+  "numpy",
+  "scipy",
+  "pandas",
+  "scikit-learn",
+  "openpyxl",
+  "matplotlib",
+]
+
+[project.scripts]
+abml-mcp = "abml_mcp.server:main"
+
+[tool.setuptools]
+packages = ["abml_mcp"]

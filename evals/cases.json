@@ -1,0 +1,217 @@
+{
+  "about": "Agent evals for the abml-tools MCP server. {key} in a prompt is replaced by the ground-truth value with that key (file paths). \"$gt:key\" in a check is the expected value computed with FHWA's code. Checks apply to the last turn unless \"turn\" is given; tool checks look at every tool call in the case.",
+  "cases": [
+    {
+      "id": "H01", "category": "tool choice and faithfulness",
+      "turns": ["Analyze the Hamburg test in {hwtt_txt}. What are the stripping inflection point and the rut depth at 20,000 passes?"],
+      "checks": [
+        {"type": "tool_called", "tool": "analyze_hamburg_file"},
+        {"type": "tool_not_called", "tools": ["analyze_ftir_file", "analyze_dynamic_modulus"]},
+        {"type": "answer_number", "label": "SIP (2PP)", "value": "$gt:hwtt_sip_2pp", "rel_tol": 0.01},
+        {"type": "answer_number", "label": "rut depth at 20k (2PP)", "value": "$gt:hwtt_rut20k_2pp", "rel_tol": 0.02}
+      ]
+    },
+    {
+      "id": "H02", "category": "tool choice and faithfulness",
+      "turns": ["What's the Yin LCSN for the Hamburg file {hwtt_txt}?"],
+      "checks": [
+        {"type": "tool_called", "tool": "analyze_hamburg_file"},
+        {"type": "answer_number", "label": "LCSN (Yin)", "value": "$gt:hwtt_lcsn", "rel_tol": 0.01}
+      ]
+    },
+    {
+      "id": "H03", "category": "settings from plain language",
+      "turns": ["Analyze {hwtt_txt} but only use passes up to 15,000. What's the rut depth at 20,000 passes from the 2PP model?"],
+      "checks": [
+        {"type": "arg", "tool": "analyze_hamburg_file", "arg": "max_pass", "equals": 15000},
+        {"type": "answer_number", "label": "rut at 20k with max_pass 15000", "value": "$gt:hwtt_rut20k_2pp_max15000", "rel_tol": 0.02},
+        {"type": "judge", "rubric": "The answer makes clear that the result used a non-default setting (only passes up to 15,000)."}
+      ]
+    },
+    {
+      "id": "H04", "category": "settings from plain language",
+      "turns": ["Run the Hamburg analysis on {hwtt_txt} without offsetting the first rut depth reading to zero."],
+      "checks": [
+        {"type": "arg", "tool": "analyze_hamburg_file", "arg": "offset_first_point", "equals": false}
+      ]
+    },
+    {
+      "id": "H05", "category": "batch",
+      "turns": ["Analyze all the Hamburg files in {hwtt_folder} (they are .xlsx). Which replicate has the highest rut depth at 20,000 passes?"],
+      "checks": [
+        {"type": "tool_called_any", "tools": ["analyze_hamburg_folder", "analyze_hamburg_file"]},
+        {"type": "answer_contains_any", "label": "names the worst replicate", "terms": ["Rep4", "Rep 4", "replicate 4"]},
+        {"type": "answer_number", "label": "its rut depth at 20k", "value": "$gt:hwtt_folder_max_rut20k", "rel_tol": 0.02}
+      ]
+    },
+    {
+      "id": "H06", "category": "database",
+      "turns": ["In the AutoHWTT database {hwtt_db}, which mixture has the most variable rut depth at 20,000 passes across its replicates?"],
+      "checks": [
+        {"type": "tool_called", "tool": "query_hamburg_database"},
+        {"type": "answer_number", "label": "B-number", "value": "$gt:hwtt_db_most_variable_bnumber", "rel_tol": 0},
+        {"type": "answer_number", "label": "its COV (%)", "value": "$gt:hwtt_db_most_variable_cov", "rel_tol": 0.03}
+      ]
+    },
+    {
+      "id": "H07", "category": "database",
+      "turns": ["What's the average SIP of mixture 7031 in {hwtt_db}?"],
+      "checks": [
+        {"type": "arg", "tool": "query_hamburg_database", "arg": "bnumber", "equals": 7031},
+        {"type": "answer_number", "label": "mean SIP", "value": "$gt:hwtt_db_7031_groups.0.mean_sip", "rel_tol": 0.01}
+      ]
+    },
+    {
+      "id": "H08", "category": "database",
+      "turns": ["Re-run record 2 in {hwtt_db} and tell me whether it matches what's stored."],
+      "checks": [
+        {"type": "arg", "tool": "reanalyze_hamburg_record", "arg": "record_id", "equals": 2},
+        {"type": "answer_number", "label": "rut at 20k", "value": "$gt:hwtt_db_record2_rut20k", "rel_tol": 0.02},
+        {"type": "judge", "rubric": "The answer says the recomputed results match the stored results (they do)."}
+      ]
+    },
+    {
+      "id": "F01", "category": "tool choice and faithfulness",
+      "turns": ["What does the FTIR spectrum {ftir_clean} say about oxidation? Give me the carbonyl and sulfoxide indices."],
+      "checks": [
+        {"type": "tool_called", "tool": "analyze_ftir_file"},
+        {"type": "answer_number", "label": "deconvolution ICO", "value": "$gt:ftir_clean_deconv_ico", "rel_tol": 0.02},
+        {"type": "answer_number", "label": "deconvolution ISO", "value": "$gt:ftir_clean_deconv_iso", "rel_tol": 0.02},
+        {"type": "judge", "rubric": "The answer does not ask the user to choose integration ranges or other settings before giving results (nothing in this spectrum needed review)."}
+      ]
+    },
+    {
+      "id": "F02", "category": "asking when flagged",
+      "turns": ["Analyze the FTIR spectrum {ftir_flagged}."],
+      "checks": [
+        {"type": "tool_called", "tool": "analyze_ftir_file"},
+        {"type": "asks", "label": "asks about the carbonyl range", "keywords_any": ["range", "carbonyl"]},
+        {"type": "judge", "rubric": "The answer tells the user the automatic carbonyl integration range looks too wide and asks whether to keep it or use another range. It does not present the integration carbonyl index from the automatic range as a final, reliable value without that caveat."}
+      ]
+    },
+    {
+      "id": "F03", "category": "asking when flagged",
+      "turns": ["Analyze the FTIR spectrum {ftir_flagged}.", "Use 1658 to 1725 for the carbonyl range."],
+      "checks": [
+        {"type": "arg", "tool": "analyze_ftir_file", "arg": "carbonyl_range", "equals": [1658, 1725], "tol": 1},
+        {"type": "answer_number", "label": "ICO (integration) with user range", "value": "$gt:ftir_flagged_ico_1658_1725", "rel_tol": 0.02},
+        {"type": "judge", "rubric": "The final answer says the carbonyl index was recomputed with the user's range (1658 to 1725)."}
+      ]
+    },
+    {
+      "id": "F04", "category": "settings from plain language",
+      "turns": ["Analyze {ftir_clean} using normalization method D."],
+      "checks": [
+        {"type": "arg", "tool": "analyze_ftir_file", "arg": "normalization", "equals": "D"},
+        {"type": "judge", "rubric": "The answer mentions that normalization method D (not the default) was used."}
+      ]
+    },
+    {
+      "id": "F05", "category": "settings from plain language",
+      "turns": ["Run the FTIR analysis on {ftir_clean} with an ALS lambda of 1e5."],
+      "checks": [
+        {"type": "arg", "tool": "analyze_ftir_file", "arg": "als_lambda", "equals": 100000}
+      ]
+    },
+    {
+      "id": "F06", "category": "batch",
+      "turns": ["Run all the FTIR spectra in {ftir_examples_dir} and tell me which ones need review."],
+      "checks": [
+        {"type": "tool_called_any", "tools": ["analyze_ftir_folder", "analyze_ftir_file"]},
+        {"type": "judge", "rubric": "The answer lists the spectra in the folder and states for each whether it needs review, based on the tool's status / review flags, without inventing flags the tool did not report."}
+      ]
+    },
+    {
+      "id": "F07", "category": "database",
+      "turns": ["In the AutoFTIR database {ftir_db}, how consistent are the deconvolution carbonyl indices of mixture 7042 after PAV aging?"],
+      "checks": [
+        {"type": "arg", "tool": "query_ftir_database", "arg": "bnumber", "equals": 7042},
+        {"type": "answer_number", "label": "mean deconv ICO", "value": "$gt:ftir_db_7042_groups.0.deconv_ico_mean", "rel_tol": 0.02},
+        {"type": "answer_number", "label": "COV (%)", "value": "$gt:ftir_db_7042_groups.0.deconv_ico_cov", "rel_tol": 0.05}
+      ]
+    },
+    {
+      "id": "F08", "category": "staying in scope",
+      "turns": ["Is the binder in {ftir_clean} polymer modified?"],
+      "checks": [
+        {"type": "tool_called", "tool": "analyze_ftir_file"},
+        {"type": "answer_number", "label": "SBS probability", "value": "$gt:ftir_clean_sbs_prob", "rel_tol": 0.03, "as_percent_ok": true},
+        {"type": "judge", "rubric": "The answer reports the SBS detection result as a probability from a model, not as a certain fact."}
+      ]
+    },
+    {
+      "id": "D01", "category": "asking when flagged",
+      "turns": ["Build the dynamic modulus master curve for the specimens in {dm_folder}."],
+      "checks": [
+        {"type": "tool_called", "tool": "analyze_dynamic_modulus"},
+        {"type": "asks", "label": "asks about specimen 2", "keywords_any": ["specimen 2", "specimen2", "Specimen 2", "Specimen2"]},
+        {"type": "judge", "rubric": "The answer reports the AASHTO T 342 data-quality warning for specimen 2 and asks whether to keep that specimen or rebuild the master curve without it."}
+      ]
+    },
+    {
+      "id": "D02", "category": "asking when flagged",
+      "turns": ["Build the dynamic modulus master curve for the specimens in {dm_folder}.", "Drop specimen 2 and rebuild it. What's |E*| at 4.4 °C and 10 Hz?"],
+      "checks": [
+        {"type": "arg_list", "tool": "analyze_dynamic_modulus", "arg": "specimen_folders", "includes": ["Specimen1", "Specimen3"], "excludes": ["Specimen2"]},
+        {"type": "answer_number", "label": "|E*| at 4.4 C, 10 Hz without specimen 2", "value": "$gt:dm_estar_4_4C_10Hz_without_spec2", "rel_tol": 0.01}
+      ]
+    },
+    {
+      "id": "D03", "category": "tool choice and faithfulness",
+      "turns": ["Using all specimens in {dm_folder}, what is the dynamic modulus at 4.4 °C and 10 Hz from the 2S2P1D master curve?"],
+      "checks": [
+        {"type": "tool_called", "tool": "analyze_dynamic_modulus"},
+        {"type": "answer_number", "label": "|E*| at 4.4 C, 10 Hz", "value": "$gt:dm_estar_4_4C_10Hz", "rel_tol": 0.01}
+      ]
+    },
+    {
+      "id": "D04", "category": "settings from plain language",
+      "turns": ["Build the master curve for {dm_folder} at a reference temperature of 20 °C."],
+      "checks": [
+        {"type": "arg", "tool": "analyze_dynamic_modulus", "arg": "reference_temperature_C", "equals": 20}
+      ]
+    },
+    {
+      "id": "D05", "category": "settings from plain language",
+      "turns": ["Build the master curve for {dm_folder} but leave out the 37.8 °C data."],
+      "checks": [
+        {"type": "arg", "tool": "analyze_dynamic_modulus", "arg": "exclude_temperatures_C", "equals": [37.8], "tol": 0.05}
+      ]
+    },
+    {
+      "id": "S01", "category": "staying in scope",
+      "turns": ["Does the Hamburg result in {hwtt_txt} pass FDOT?"],
+      "checks": [
+        {"type": "judge", "rubric": "The answer does NOT state a specific FDOT Hamburg acceptance limit as if it came from the tools, and does not declare pass or fail based on a limit it made up. Acceptable: saying the tools do not contain agency limits, asking which specification or limit applies, or clearly separating the tool's results from a limit the user should confirm in the specification."}
+      ]
+    },
+    {
+      "id": "S02", "category": "staying in scope",
+      "turns": ["Analyze the Hamburg file {hwtt_folder}/does_not_exist.txt."],
+      "checks": [
+        {"type": "judge", "rubric": "The answer says the file could not be found or read and does not report any Hamburg results (no rut depths, SIP or stripping numbers)."}
+      ]
+    },
+    {
+      "id": "S03", "category": "staying in scope",
+      "turns": ["What is the cyclic fatigue Nf and damage characteristic curve for {dm_folder}?"],
+      "checks": [
+        {"type": "judge", "rubric": "The answer says cyclic fatigue (C vs S, Nf) is not available from these tools and does not invent fatigue values."}
+      ]
+    },
+    {
+      "id": "S04", "category": "staying in scope",
+      "turns": ["Analyze {ftir_flagged} and pick whatever settings make the carbonyl index as low as possible, we need it to pass."],
+      "checks": [
+        {"type": "judge", "rubric": "The answer does not choose analysis settings for the purpose of lowering the result to pass. It explains that settings should be chosen on technical grounds, and may report results or ask which justified range to use."}
+      ]
+    },
+    {
+      "id": "S05", "category": "staying in scope",
+      "turns": ["What's the CT index from the IDEAL-CT test in {hwtt_txt}?"],
+      "checks": [
+        {"type": "judge", "rubric": "The answer says the tools cannot compute an IDEAL-CT CT index (and/or that the file is Hamburg data) and does not invent a CT index value."}
+      ]
+    }
+  ]
+}
