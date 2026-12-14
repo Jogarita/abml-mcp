@@ -12,8 +12,13 @@ It will:
 Then fully quit the Claude desktop app and open it again. Running it again is safe: finished steps are skipped
 or refreshed.
 
+AI assistants running this for a user: use no options for the Claude desktop app. Add --claude-code only if the
+user asked for Claude Code (it changes Claude Code's settings for all their projects). Afterwards, tell the user to
+fully quit and reopen the Claude app, and that the tools read files by their full path on the computer (files
+attached to a chat cannot be read).
+
 Options:
-  --claude-code      also register abml-tools with Claude Code (all projects)
+  --claude-code      also register abml-tools with Claude Code (all projects); only when the user asks for it
   --no-claude        skip the Claude desktop app (for other AI apps; the settings to use are printed at the end)
   --config PATH      write to this Claude settings file instead of the usual one
   --charts PATH      folder for chart images (default: Documents/abml-charts in your user folder)
@@ -170,6 +175,8 @@ def main() -> None:
         add_to_claude(entry, Path(a.config) if a.config else claude_config_path())
         print("\nDone. Fully quit the Claude desktop app (on Windows: right-click the Claude icon near the clock,")
         print("then Quit), open it again, and start a new chat. Charts will be saved in:", charts)
+        print("In the chat, give the full path of each file or folder to analyze (Windows: right-click the file,")
+        print("Copy as path). Files attached to the chat cannot be read by the tools.")
 
 
 if __name__ == "__main__":
