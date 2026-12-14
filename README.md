@@ -96,7 +96,8 @@ If a user asks you to install this:
 1. Python 3.10+ must be available (`python --version`; on macOS `python3`). If it is missing, ask the user before
    installing it (Windows: `winget install -e --id Python.Python.3.12`; macOS: the installer from python.org).
    Git is not needed.
-2. Get this repository into a folder of the user's choosing (default: `abml-mcp` in their Documents folder), with
+2. Get this repository into a new `abml-mcp` folder inside the current working folder (or a folder the user names;
+   never overwrite an existing folder), with
    `git clone https://github.com/Jogarita/abml-mcp.git` or by downloading and unzipping
    `https://github.com/Jogarita/abml-mcp/archive/refs/heads/main.zip`.
 3. In that folder, run `python install.py`. Add `--claude-code` if the user also wants the tools in Claude Code, or
