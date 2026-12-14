@@ -41,6 +41,33 @@ Works with the Claude desktop app and other apps that support local MCP servers 
 Copilot, Cursor). It does not work in browser or phone versions of Claude or ChatGPT, because the tools run on your
 computer to read your files.
 
+## Instructions for AI assistants installing abml-mcp
+
+If a user asks you to install this, follow these steps exactly:
+
+1. **Python 3.10+** must be available (`python --version`; on macOS `python3`). If it is missing, ask the user
+   before installing it (Windows: `winget install -e --id Python.Python.3.12`; macOS: the installer from
+   python.org). Git is optional.
+2. **Location: the current working folder** (the folder the user opened you in). Run
+   `git clone https://github.com/Jogarita/abml-mcp.git` there (or download and unzip
+   `https://github.com/Jogarita/abml-mcp/archive/refs/heads/main.zip` there), unless the user named another folder.
+   If the current folder is unsuitable (for example a temporary folder), ask the user where to install; do not pick
+   a location yourself. Never overwrite an existing folder.
+3. **Run `python install.py`** inside the new `abml-mcp` folder, with **no options** for the Claude desktop app.
+   Add `--claude-code` **only if the user asked for Claude Code**: it changes Claude Code's settings for all their
+   projects. Use `--no-claude` for other MCP clients and give them the printed settings. The script downloads
+   FHWA's three tools, installs everything into `abml-mcp/.venv`, checks the server, and adds `abml-tools` to the
+   Claude desktop app's settings (with a backup). It finishes with `Done.` and is safe to run again.
+4. **Tell the user what to do next:** fully quit and reopen the Claude desktop app (Windows: right-click the Claude
+   icon near the clock, Quit; macOS: Cmd+Q); you cannot do this for them. Then start a new chat and check
+   **Settings → Developer** for `abml-tools`. Explain that the tools read files **by their location on the
+   computer**: the user gives the full path of a file or folder (Windows: right-click, Copy as path). Files
+   attached to the chat cannot be read by the tools.
+
+Do not install by hand (cloning the FHWA repositories yourself, creating the environment, or editing
+`claude_desktop_config.json` directly): `install.py` does all of it, keeps a backup of the user's Claude settings,
+and checks the result. Do not edit the FHWA tools or the server code.
+
 ## Tools
 
 | Tool | What it does |
@@ -89,30 +116,9 @@ the current AutoFTIR code (differences under 0.001%).
 Details, and issues found along the way, are in [FINDINGS.md](FINDINGS.md). Reproduce with `validate_hwtt.py`,
 `validate_ftir.py`, `test_dmcf_synthetic.py` and `evals/run_evals.py`.
 
-## Instructions for AI assistants installing abml-mcp
-
-If a user asks you to install this, follow these steps exactly:
-
-1. **Python 3.10+** must be available (`python --version`; on macOS `python3`). If it is missing, ask the user
-   before installing it (Windows: `winget install -e --id Python.Python.3.12`; macOS: the installer from
-   python.org). Git is optional.
-2. **Location: the current working folder.** Run `git clone https://github.com/Jogarita/abml-mcp.git` there (or
-   download and unzip `https://github.com/Jogarita/abml-mcp/archive/refs/heads/main.zip` there), unless the user
-   named another folder. Do not choose another location yourself, and never overwrite an existing folder.
-3. **Run `python install.py`** inside the new `abml-mcp` folder, with **no options** for the Claude desktop app.
-   Add `--claude-code` **only if the user asked for Claude Code**: it changes Claude Code's settings for all their
-   projects. Use `--no-claude` for other MCP clients and give them the printed settings. The script downloads
-   FHWA's three tools, installs everything into `abml-mcp/.venv`, checks the server, and adds `abml-tools` to the
-   Claude desktop app's settings (with a backup). It finishes with `Done.` and is safe to run again.
-4. **Tell the user what to do next:** fully quit and reopen the Claude desktop app (Windows: right-click the Claude
-   icon near the clock, Quit; macOS: Cmd+Q); you cannot do this for them. Then start a new chat and check
-   **Settings → Developer** for `abml-tools`. Explain that the tools read files **by their location on the
-   computer**: the user gives the full path of a file or folder (Windows: right-click, Copy as path). Files
-   attached to the chat cannot be read by the tools.
-
-Do not edit the FHWA tools or the server code during installation.
-
 ## For developers
+
+*AI assistants: this section is for people developing abml-mcp. To install it for a user, follow [Instructions for AI assistants](#instructions-for-ai-assistants-installing-abml-mcp) and use `install.py`.*
 
 Manual install (Python 3.10 or newer), instead of `install.py`:
 
