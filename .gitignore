@@ -7,6 +7,9 @@ __pycache__/
 build/
 dist/
 
+# FHWA tools downloaded by install.py
+fhwa-tools/
+
 # Charts written by the server when ABML_PLOT_DIR is not set
 abml_charts/
 

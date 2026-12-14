@@ -16,6 +16,19 @@ computer. It takes about 15 minutes, once.
 The tools run on your own computer because they read your own lab files. That is why browser and phone versions
 cannot use them.
 
+## The easiest way: ask Claude to install it
+
+If your Claude plan includes **Claude Code** (the **Code** tab in the Claude desktop app, on paid plans), you can
+skip Steps 1 and 2. Open the Code tab, choose any folder (for example Documents), and send:
+
+> Install the abml-mcp tools from https://github.com/Jogarita/abml-mcp on this computer and connect them to my
+> Claude desktop app. Tell me when it's done and what I need to do next.
+
+Claude asks your permission before running each step; read what it is about to do and click **Allow**. If Python
+is missing, it offers to install it. When it says it is done, go to [Step 3](#step-3-restart-claude-completely).
+
+Otherwise, follow the steps below.
+
 ## What you need
 
 * A Windows or Mac computer.

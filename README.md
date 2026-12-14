@@ -23,9 +23,17 @@ to a person.
 
 ## Quick start
 
-With the [Claude desktop app](https://claude.ai/download) and [Python](https://www.python.org/downloads/) 3.10+
-installed: download this repository (green **Code** button, **Download ZIP**), unzip it into an empty folder, run
-`python install.py` inside it, then fully quit and reopen Claude.
+**Easiest: ask Claude to install it.** In Claude Code (the **Code** tab of the Claude desktop app, on paid plans),
+send:
+
+> Install the abml-mcp tools from https://github.com/Jogarita/abml-mcp on this computer and connect them to my
+> Claude desktop app. Tell me when it's done and what I need to do next.
+
+Claude asks your permission before each step. When it is done, fully quit and reopen the Claude app.
+
+**Or do it yourself:** with the [Claude desktop app](https://claude.ai/download) and
+[Python](https://www.python.org/downloads/) 3.10+ installed, download this repository (green **Code** button,
+**Download ZIP**), unzip it, run `python install.py` inside it, then fully quit and reopen Claude.
 
 **Step-by-step guide for non-programmers: [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md).**
 
@@ -80,6 +88,27 @@ the current AutoFTIR code (differences under 0.001%).
 
 Details, and issues found along the way, are in [FINDINGS.md](FINDINGS.md). Reproduce with `validate_hwtt.py`,
 `validate_ftir.py`, `test_dmcf_synthetic.py` and `evals/run_evals.py`.
+
+## Instructions for AI assistants installing abml-mcp
+
+If a user asks you to install this:
+
+1. Python 3.10+ must be available (`python --version`; on macOS `python3`). If it is missing, ask the user before
+   installing it (Windows: `winget install -e --id Python.Python.3.12`; macOS: the installer from python.org).
+   Git is not needed.
+2. Get this repository into a folder of the user's choosing (default: `abml-mcp` in their Documents folder), with
+   `git clone https://github.com/Jogarita/abml-mcp.git` or by downloading and unzipping
+   `https://github.com/Jogarita/abml-mcp/archive/refs/heads/main.zip`.
+3. In that folder, run `python install.py`. Add `--claude-code` if the user also wants the tools in Claude Code, or
+   use `--no-claude` and pass the printed settings to another MCP client. The script downloads FHWA's three tools,
+   creates `.venv`, installs the package, checks the server, and adds `abml-tools` to the Claude desktop app's
+   settings with a backup. It is safe to run again. It finishes with `Done.`
+4. Tell the user to fully quit and reopen the Claude desktop app (Windows: right-click the Claude icon near the
+   clock, Quit; macOS: Cmd+Q), then start a new chat and check **Settings → Developer** for `abml-tools`. You cannot
+   restart the app for them. Suggest a first question, for example asking for the SIP of one of their Hamburg
+   files with its full path.
+
+Do not edit the FHWA tools or the server code during installation.
 
 ## For developers
 
