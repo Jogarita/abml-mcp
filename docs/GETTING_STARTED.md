@@ -21,8 +21,9 @@ cannot use them.
 If your Claude plan includes **Claude Code** (the **Code** tab in the Claude desktop app, on paid plans), you can
 skip Steps 1 and 2. Open the Code tab, choose any folder (for example Documents), and send:
 
-> Install the abml-mcp tools from https://github.com/Jogarita/abml-mcp on this computer and connect them to my
-> Claude desktop app. Tell me when it's done and what I need to do next.
+> Install abml-mcp from https://github.com/Jogarita/abml-mcp in this folder, following the "Instructions for AI
+> assistants" in its README (it has an install.py that does everything). Connect it to my Claude desktop app and
+> tell me what I need to do next.
 
 Claude asks your permission before running each step; read what it is about to do and click **Allow**. If Python
 is missing, it offers to install it. When it says it is done, go to [Step 3](#step-3-restart-claude-completely).

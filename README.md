@@ -26,8 +26,9 @@ to a person.
 **Easiest: ask Claude to install it.** In Claude Code (the **Code** tab of the Claude desktop app, on paid plans),
 send:
 
-> Install the abml-mcp tools from https://github.com/Jogarita/abml-mcp on this computer and connect them to my
-> Claude desktop app. Tell me when it's done and what I need to do next.
+> Install abml-mcp from https://github.com/Jogarita/abml-mcp in this folder, following the "Instructions for AI
+> assistants" in its README (it has an install.py that does everything). Connect it to my Claude desktop app and
+> tell me what I need to do next.
 
 Claude asks your permission before each step. When it is done, fully quit and reopen the Claude app.
 
@@ -118,45 +119,7 @@ Details, and issues found along the way, are in [FINDINGS.md](FINDINGS.md). Repr
 
 ## For developers
 
-*AI assistants: this section is for people developing abml-mcp. To install it for a user, follow [Instructions for AI assistants](#instructions-for-ai-assistants-installing-abml-mcp) and use `install.py`.*
-
-Manual install (Python 3.10 or newer), instead of `install.py`:
-
-```bash
-mkdir abml && cd abml
-git clone https://github.com/TFHRC-ABML/AutoHWTT.git
-git clone https://github.com/TFHRC-ABML/AutoFTIR.git
-git clone https://github.com/TFHRC-ABML/AutoDMCF.git
-git clone https://github.com/Jogarita/abml-mcp.git
-cd abml-mcp && python -m venv .venv && .venv/Scripts/python -m pip install -e .   # macOS/Linux: .venv/bin/python
-```
-
-The server finds the clones in its parent folder, or set `ABML_REPOS` (folder holding all clones) or
-`AUTOHWTT_PATH` / `AUTOFTIR_PATH` / `AUTODMCF_PATH`. A missing clone disables only its own tools. PyQt5 is not
-needed; the analysis modules import it only for GUI elements, and a placeholder is provided when Qt is absent.
-
-Client settings (`claude_desktop_config.json` and clients using the same format). Use the full path of the venv
-Python, so the client starts the server with the environment it was installed in:
-
-```json
-{
-  "mcpServers": {
-    "abml-tools": {
-      "command": "C:/path/to/abml/abml-mcp/.venv/Scripts/python.exe",
-      "args": ["-m", "abml_mcp.server"],
-      "env": { "ABML_REPOS": "C:/path/to/abml", "ABML_PLOT_DIR": "C:/path/to/charts" }
-    }
-  }
-}
-```
-
-Claude Code (on Windows, run this from Git Bash or cmd; PowerShell drops the `--`):
-
-```bash
-claude mcp add abml-tools --scope user -e ABML_REPOS=/path/to/abml -- /path/to/abml/abml-mcp/.venv/Scripts/python.exe -m abml_mcp.server
-```
-
-`python install.py --no-claude` prints these settings with the paths filled in.
+Manual install, client settings and how to run the validation scripts and evals: [docs/DEVELOPERS.md](docs/DEVELOPERS.md).
 
 ## Notes
 
