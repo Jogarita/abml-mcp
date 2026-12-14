@@ -21,6 +21,18 @@ Any MCP client (Claude, Codex, Copilot, Cursor, a local model) can then handle r
 same pre-processing its GUI applies, and returns the results with review flags, so the agent hands doubtful cases
 to a person.
 
+## Quick start
+
+With the [Claude desktop app](https://claude.ai/download) and [Python](https://www.python.org/downloads/) 3.10+
+installed: download this repository (green **Code** button, **Download ZIP**), unzip it into an empty folder, run
+`python install.py` inside it, then fully quit and reopen Claude.
+
+**Step-by-step guide for non-programmers: [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md).**
+
+Works with the Claude desktop app and other apps that support local MCP servers (Claude Code, VS Code with GitHub
+Copilot, Cursor). It does not work in browser or phone versions of Claude or ChatGPT, because the tools run on your
+computer to read your files.
+
 ## Tools
 
 | Tool | What it does |
@@ -69,9 +81,9 @@ the current AutoFTIR code (differences under 0.001%).
 Details, and issues found along the way, are in [FINDINGS.md](FINDINGS.md). Reproduce with `validate_hwtt.py`,
 `validate_ftir.py`, `test_dmcf_synthetic.py` and `evals/run_evals.py`.
 
-## Install
+## For developers
 
-Python 3.10 or newer.
+Manual install (Python 3.10 or newer), instead of `install.py`:
 
 ```bash
 mkdir abml && cd abml
@@ -79,22 +91,21 @@ git clone https://github.com/TFHRC-ABML/AutoHWTT.git
 git clone https://github.com/TFHRC-ABML/AutoFTIR.git
 git clone https://github.com/TFHRC-ABML/AutoDMCF.git
 git clone https://github.com/Jogarita/abml-mcp.git
-cd abml-mcp && pip install -e .
+cd abml-mcp && python -m venv .venv && .venv/Scripts/python -m pip install -e .   # macOS/Linux: .venv/bin/python
 ```
 
 The server finds the clones in its parent folder, or set `ABML_REPOS` (folder holding all clones) or
 `AUTOHWTT_PATH` / `AUTOFTIR_PATH` / `AUTODMCF_PATH`. A missing clone disables only its own tools. PyQt5 is not
 needed; the analysis modules import it only for GUI elements, and a placeholder is provided when Qt is absent.
 
-## Connect an AI client
-
-Claude Desktop (`claude_desktop_config.json`), and clients using the same format:
+Client settings (`claude_desktop_config.json` and clients using the same format). Use the full path of the venv
+Python, so the client starts the server with the environment it was installed in:
 
 ```json
 {
   "mcpServers": {
     "abml-tools": {
-      "command": "python",
+      "command": "C:/path/to/abml/abml-mcp/.venv/Scripts/python.exe",
       "args": ["-m", "abml_mcp.server"],
       "env": { "ABML_REPOS": "C:/path/to/abml", "ABML_PLOT_DIR": "C:/path/to/charts" }
     }
@@ -102,11 +113,13 @@ Claude Desktop (`claude_desktop_config.json`), and clients using the same format
 }
 ```
 
-Claude Code:
+Claude Code (on Windows, run this from Git Bash or cmd; PowerShell drops the `--`):
 
 ```bash
-claude mcp add abml-tools -e ABML_REPOS=/path/to/abml -- python -m abml_mcp.server
+claude mcp add abml-tools --scope user -e ABML_REPOS=/path/to/abml -- /path/to/abml/abml-mcp/.venv/Scripts/python.exe -m abml_mcp.server
 ```
+
+`python install.py --no-claude` prints these settings with the paths filled in.
 
 ## Notes
 
