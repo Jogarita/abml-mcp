@@ -14,8 +14,8 @@ or refreshed.
 
 AI assistants running this for a user: use no options for the Claude desktop app. Add --claude-code only if the
 user asked for Claude Code (it changes Claude Code's settings for all their projects). Afterwards, tell the user to
-fully quit and reopen the Claude app, and that the files to analyze must be inside the folder Claude is working in
-(the chat's project folder); files attached to a chat, or kept elsewhere, cannot be read.
+fully quit and reopen the Claude app, and that Claude needs the location of each file on the computer, written in
+the message; files attached to a chat cannot be read by the tools.
 
 Options:
   --claude-code      also register abml-tools with Claude Code (all projects); only when the user asks for it
@@ -176,9 +176,8 @@ def main() -> None:
         print("\nDone. Fully quit the Claude desktop app (on Windows: right-click the Claude icon near the clock,")
         print("then Quit), open it again, and start a new chat. Charts will be saved in:", charts)
         print("To check it is connected: Settings -> Plugins in Claude should list abml-tools under Connectors.")
-        print("IMPORTANT: the files to analyze must be inside the folder Claude is working in (the chat's project")
-        print("folder). Copy them there, then name them in the chat. Files attached to the chat, or kept elsewhere")
-        print("on the computer, cannot be read.")
+        print("IMPORTANT: tell Claude where each file is on your computer (Windows: right-click the file, Copy as")
+        print("path, then paste it in your message). Do not attach files to the chat: the tools cannot read them.")
 
 
 if __name__ == "__main__":

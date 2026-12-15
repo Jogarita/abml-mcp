@@ -98,36 +98,29 @@ In older versions of the Claude app, look in **Settings → Developer** instead.
 ## Step 5: Ask
 
 > [!IMPORTANT]
-> **Put the files you want to analyze inside the folder Claude is working in.** In the Claude app, each chat or
-> project is tied to a folder on your computer (you can see it as the project folder, for example in
-> **Settings → Plugins → In this project**). Claude can only reach files inside that folder.
->
-> * **Do not attach or drag files into the chat.** The tools cannot read attachments.
-> * **Do not point to files somewhere else** on your computer (another drive, Downloads, a network folder). Copy
->   or move them into Claude's folder first.
-> * Subfolders are fine: for example `Hamburg\24-118\wheel_left.txt` inside Claude's folder.
+> **Tell Claude where the file is on your computer. Do not attach it to the chat.**
+> The tools open your files from their location on your computer. A file attached or dragged into the chat is
+> not on that path, so the tools cannot read it. Type or paste the file's (or folder's) location in your message
+> instead.
 
-**Before your first question:**
+**To copy a file's location:**
 
-1. Find out which folder Claude is working in (the project folder of the chat). If you are not sure, ask Claude:
-   *"Which folder are you working in?"*
-2. Copy your test files into that folder, keeping your own subfolders if you like (one folder per mixture or
-   per set of specimens works well).
-3. Start a new chat and ask in plain words, naming the file or subfolder.
+* **Windows:** in File Explorer, right-click the file or folder and choose **Copy as path** (on Windows 10, hold
+  **Shift** while right-clicking). Paste it into your message.
+* **Mac:** in Finder, right-click the file or folder, hold **Option**, and choose **Copy "…" as Pathname**.
 
-Examples (with the files copied into Claude's folder):
+Then start a new chat and ask in plain words, including that location. Examples:
 
-* *"Analyze the Hamburg file Hamburg\24-118\wheel_left.txt. What are the rut depth at 20,000 passes and the
+* *"Analyze the Hamburg file C:\Lab\24-118\wheel_left.txt. What are the rut depth at 20,000 passes and the
   SIP?"*
-* *"Analyze all the Hamburg files in the Hamburg\24-118 folder and tell me which wheels look different."*
-* *"What are the carbonyl and sulfoxide indices of FTIR\B7351_Rep1.dpt?"*
-* *"Build the dynamic modulus master curve for the specimens in the MixA folder and give me |E\*| at 21.1 °C
-  and 10 Hz."*
-* *"In my AutoHWTT database HWTT.db, which mixture has the most variable rut depth?"*
+* *"Analyze all the Hamburg files in C:\Lab\24-118 and tell me which wheels look different."*
+* *"What are the carbonyl and sulfoxide indices of C:\Lab\FTIR\B7351_Rep1.dpt?"*
+* *"Build the dynamic modulus master curve for the specimens in C:\Lab\MixA and give me |E\*| at 21.1 °C and
+  10 Hz."*
+* *"In my AutoHWTT database C:\Lab\HWTT.db, which mixture has the most variable rut depth?"*
 
-If Claude says it cannot find or open a file, check that the file really is inside Claude's folder, then give
-its full location (Windows: right-click the file, **Copy as path**; Mac: right-click, hold Option, **Copy as
-Pathname**).
+If Claude says it cannot find or open a file, check the location you gave (including the file name and its
+extension, such as `.txt`, `.dpt` or `.db`) and that you did not attach the file instead.
 
 Claude may ask your permission the first time it uses a tool. Choose **Allow**.
 
@@ -158,7 +151,7 @@ modulus specimen with AASHTO T 342 warnings), Claude stops and asks you what to 
 | `command not found: python3` (Mac) | Install Python from python.org, then repeat Step 2. |
 | The installer stops with an error | Check your internet connection and run it again. It skips what is already done. |
 | abml-tools does not appear in Claude | Make sure you **quit** Claude completely (Step 3), not just closed the window. If Settings → Plugins (older versions: Settings → Developer) shows an error, the details are in the log file `mcp-server-abml-tools.log` (Windows: type `%APPDATA%\Claude\logs` in the File Explorer address bar; Mac: `~/Library/Logs/Claude`). |
-| Claude says it cannot find or open a file | Most often the file is outside the folder Claude is working in, or it was attached to the chat. Copy the file into Claude's folder (see Step 5) and ask again, naming it with its extension (for example `.txt`, `.dpt`, `.db`). |
+| Claude says it cannot find or open a file | Most often the file was attached to the chat instead of giving its location. Copy the file's location (see Step 5) and paste it in your message, including the file name and extension (for example `.txt`, `.dpt`, `.db`). |
 
 To update later, download the new ZIP, unzip it over the old one and run `python install.py` again.
 
