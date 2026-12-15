@@ -41,6 +41,12 @@ Claude asks your permission before each step. When it is done, fully quit and re
 
 <img src="docs/images/claude-plugins-abml-tools.png" alt="Claude Settings, Plugins page, listing abml-tools as a local MCP server" width="700">
 
+> [!IMPORTANT]
+> **The files you want to analyze must be inside the folder Claude is working in** (the chat's project folder).
+> Copy your Hamburg, FTIR or dynamic modulus files into that folder (subfolders are fine), then name them in the
+> chat, for example *"Analyze the Hamburg file Hamburg\24-118\wheel_left.txt"*. Files attached to the chat, or
+> kept elsewhere on your computer, cannot be read.
+
 **Step-by-step guide for non-programmers: [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md).**
 
 Works with the Claude desktop app and other apps that support local MCP servers (Claude Code, VS Code with GitHub
@@ -66,9 +72,10 @@ If a user asks you to install this, follow these steps exactly:
    Claude desktop app's settings (with a backup). It finishes with `Done.` and is safe to run again.
 4. **Tell the user what to do next:** fully quit and reopen the Claude desktop app (Windows: right-click the Claude
    icon near the clock, Quit; macOS: Cmd+Q); you cannot do this for them. Then start a new chat and check
-   **Settings → Plugins** (older app versions: **Settings → Developer**) for `abml-tools` under Connectors. Explain that the tools read files **by their location on the
-   computer**: the user gives the full path of a file or folder (Windows: right-click, Copy as path). Files
-   attached to the chat cannot be read by the tools.
+   **Settings → Plugins** (older app versions: **Settings → Developer**) for `abml-tools` under Connectors. Explain clearly that **the files to analyze
+   must be inside the folder Claude is working in** (the chat's project folder): the user copies their test files
+   there, then names them in the chat. Files attached to the chat, or kept elsewhere on the computer, cannot be
+   read.
 
 Do not install by hand (cloning the FHWA repositories yourself, creating the environment, or editing
 `claude_desktop_config.json` directly): `install.py` does all of it, keeps a backup of the user's Claude settings,
