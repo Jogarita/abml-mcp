@@ -11,7 +11,7 @@ computer. It takes about 15 minutes, once.
 | **Claude desktop app** (Windows or Mac) | **Yes. This guide uses it.** |
 | Claude Code, VS Code with GitHub Copilot, Cursor, and other apps that support "local MCP servers" | Yes (see [Other AI apps](#other-ai-apps)) |
 | Claude or ChatGPT **in a web browser**, or on a **phone** | No. These cannot run programs on your computer. |
-| ChatGPT desktop app | Not for ordinary chats, as far as we know (December 2026) |
+| ChatGPT desktop app | Not for ordinary chats, as far as I know (December 2026) |
 
 The tools run on your own computer because they read your own lab files. That is why browser and phone versions
 cannot use them.
