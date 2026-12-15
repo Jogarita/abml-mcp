@@ -175,6 +175,7 @@ def main() -> None:
         add_to_claude(entry, Path(a.config) if a.config else claude_config_path())
         print("\nDone. Fully quit the Claude desktop app (on Windows: right-click the Claude icon near the clock,")
         print("then Quit), open it again, and start a new chat. Charts will be saved in:", charts)
+        print("To check it is connected: Settings -> Plugins in Claude should list abml-tools under Connectors.")
         print("In the chat, give the full path of each file or folder to analyze (Windows: right-click the file,")
         print("Copy as path). Files attached to the chat cannot be read by the tools.")
 

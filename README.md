@@ -36,6 +36,11 @@ Claude asks your permission before each step. When it is done, fully quit and re
 [Python](https://www.python.org/downloads/) 3.10+ installed, download this repository (green **Code** button,
 **Download ZIP**), unzip it, run `python install.py` inside it, then fully quit and reopen Claude.
 
+**Check it is connected:** in Claude, open **Settings → Plugins**. `abml-tools` should be listed under
+**Active → Connectors** as a local MCP server (older app versions: **Settings → Developer**).
+
+<img src="docs/images/claude-plugins-abml-tools.png" alt="Claude Settings, Plugins page, listing abml-tools as a local MCP server" width="700">
+
 **Step-by-step guide for non-programmers: [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md).**
 
 Works with the Claude desktop app and other apps that support local MCP servers (Claude Code, VS Code with GitHub
@@ -61,7 +66,7 @@ If a user asks you to install this, follow these steps exactly:
    Claude desktop app's settings (with a backup). It finishes with `Done.` and is safe to run again.
 4. **Tell the user what to do next:** fully quit and reopen the Claude desktop app (Windows: right-click the Claude
    icon near the clock, Quit; macOS: Cmd+Q); you cannot do this for them. Then start a new chat and check
-   **Settings → Developer** for `abml-tools`. Explain that the tools read files **by their location on the
+   **Settings → Plugins** (older app versions: **Settings → Developer**) for `abml-tools` under Connectors. Explain that the tools read files **by their location on the
    computer**: the user gives the full path of a file or folder (Windows: right-click, Copy as path). Files
    attached to the chat cannot be read by the tools.
 

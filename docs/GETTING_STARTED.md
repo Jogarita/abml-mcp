@@ -81,8 +81,19 @@ Then open Claude again.
 
 ## Step 4: Check it is connected
 
-In Claude, open **Settings → Developer**. You should see **abml-tools** marked as running. In a new chat, the
-tools also appear in the tools menu.
+1. Click your name at the bottom left of Claude, then **Settings**.
+
+   <img src="images/claude-settings-menu.png" alt="Account menu with Settings highlighted" width="300">
+
+2. In the Settings menu on the left, click **Plugins**.
+
+   <img src="images/claude-settings-plugins.png" alt="Settings menu with Plugins highlighted" width="180">
+
+3. Under **Active → Connectors** you should see **abml-tools** (Local MCP server).
+
+   <img src="images/claude-plugins-abml-tools.png" alt="Plugins page listing abml-tools as a local MCP server" width="700">
+
+In older versions of the Claude app, look in **Settings → Developer** instead.
 
 ## Step 5: Ask
 
@@ -126,7 +137,7 @@ modulus specimen with AASHTO T 342 warnings), Claude stops and asks you what to 
 | `'python' is not recognized` (Windows) | Python was installed without "Add python.exe to PATH". Run the Python installer again, choose **Modify** or reinstall, and tick that box. Then close the black window and start Step 2 again. |
 | `command not found: python3` (Mac) | Install Python from python.org, then repeat Step 2. |
 | The installer stops with an error | Check your internet connection and run it again. It skips what is already done. |
-| abml-tools does not appear in Claude | Make sure you **quit** Claude completely (Step 3), not just closed the window. If Settings → Developer shows an error, the details are in the log file `mcp-server-abml-tools.log` (Windows: type `%APPDATA%\Claude\logs` in the File Explorer address bar; Mac: `~/Library/Logs/Claude`). |
+| abml-tools does not appear in Claude | Make sure you **quit** Claude completely (Step 3), not just closed the window. If Settings → Plugins (older versions: Settings → Developer) shows an error, the details are in the log file `mcp-server-abml-tools.log` (Windows: type `%APPDATA%\Claude\logs` in the File Explorer address bar; Mac: `~/Library/Logs/Claude`). |
 | Claude says it cannot find a file | Give the full path (see Step 5), including the file name and extension. |
 
 To update later, download the new ZIP, unzip it over the old one and run `python install.py` again.
